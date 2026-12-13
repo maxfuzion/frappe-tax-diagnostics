@@ -1,0 +1,5 @@
+[pre_model_sync]
+# Read-only diagnostic package.
+
+[post_model_sync]
+# No schema mutations.

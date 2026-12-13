@@ -1,0 +1,28 @@
+[build-system]
+requires = ["flit_core >=3.4,<4"]
+build-backend = "flit_core.buildapi"
+
+[project]
+name = "frappe_tax_diagnostics"
+authors = [
+    { name = "MaxFuzion Custom Solutions", email = "hello@maxfuzion.com" }
+]
+description = "Read-only FBR Pakistan & ZATCA Saudi Arabia e-invoicing readiness, TLV QR decoder, and Sales Invoice field validator for Frappe & ERPNext v15/v16."
+requires-python = ">=3.10"
+readme = "README.md"
+license = { file = "LICENSE" }
+dynamic = ["version"]
+dependencies = []
+
+[project.urls]
+Homepage = "https://maxfuzion.com/tools/tax-diagnostics"
+Documentation = "https://github.com/maxfuzion/frappe-tax-diagnostics#readme"
+Repository = "https://github.com/maxfuzion/frappe-tax-diagnostics"
+Issues = "https://github.com/maxfuzion/frappe-tax-diagnostics/issues"
+
+[tool.bench.frappe-dependencies]
+frappe = ">=15.0.0,<17.0.0"
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"

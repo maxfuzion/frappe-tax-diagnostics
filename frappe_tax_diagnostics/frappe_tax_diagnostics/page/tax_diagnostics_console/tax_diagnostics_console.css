@@ -1,0 +1,15 @@
+.mf-tax-wrap {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px 16px 40px;
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #0f172a;
+}
+.mf-tax-mono { font-family: "JetBrains Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+.mf-tax-card { background: #ffffff; border: 1px solid #d5e1ec; border-radius: 10px; padding: 18px 20px; margin-bottom: 16px; }
+.mf-tax-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.mf-tax-table th { text-align: left; padding: 10px 12px; background: #f7fafd; border-bottom: 1px solid #d5e1ec; font-size: 11px; text-transform: uppercase; color: #475569; }
+.mf-tax-table td { padding: 11px 12px; border-bottom: 1px solid #e6edf5; vertical-align: top; }
+.mf-tax-PASS { color: #16a34a; font-weight: 700; }
+.mf-tax-WARNING { color: #d97706; font-weight: 700; }
+.mf-tax-FAIL { color: #dc2626; font-weight: 700; }
