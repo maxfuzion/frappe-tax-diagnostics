@@ -5,21 +5,33 @@ from typing import Any
 import frappe
 from frappe_tax_diagnostics.engine.validators import (
     decode_zatca_tlv,
+    inspect_fiscal_string,
+    validate_by_invoice,
     validate_fbr_invoice,
+    validate_kz_invoice,
+    validate_ru_invoice,
+    validate_uz_invoice,
     validate_zatca_invoice,
 )
 
 
 @frappe.whitelist()
 def inspect_zatca_qr(b64_payload: str) -> dict[str, Any]:
-    """Decode and validate a Base64 ZATCA TLV QR string."""
+    """Decode and validate a Base64 ZATCA TLV QR string (backward-compatible v1.0 endpoint)."""
     frappe.only_for(("System Manager", "Accounts Manager"))
     return decode_zatca_tlv(b64_payload)
 
 
 @frappe.whitelist()
+def inspect_fiscal_qr(payload: str, fmt: str = "auto") -> dict[str, Any]:
+    """Decode and validate any supported fiscal QR / GS1 DataMatrix string (ZATCA, RU 54-FZ, GS1, BY SKNO, KZ OFD, UZ Soliq)."""
+    frappe.only_for(("System Manager", "Accounts Manager"))
+    return inspect_fiscal_string(payload, fmt=fmt)
+
+
+@frappe.whitelist()
 def audit_recent_invoices(regime: str = "zatca", limit: int = 25) -> dict[str, Any]:
-    """Read-only compliance readiness scan over recent submitted Sales Invoices."""
+    """Read-only compliance readiness scan over recent submitted Sales Invoices across 6 regional tax regimes."""
     frappe.only_for(("System Manager", "Accounts Manager"))
     safe_limit = max(1, min(100, int(limit or 25)))
     regime_key = str(regime or "zatca").strip().lower()
@@ -67,6 +79,16 @@ def audit_recent_invoices(regime: str = "zatca", limit: int = 25) -> dict[str, A
         else {}
     )
 
+    validator_map = {
+        "zatca": validate_zatca_invoice,
+        "fbr": validate_fbr_invoice,
+        "ru": validate_ru_invoice,
+        "by": validate_by_invoice,
+        "kz": validate_kz_invoice,
+        "uz": validate_uz_invoice,
+    }
+    validator = validator_map.get(regime_key, validate_zatca_invoice)
+
     results: list[dict[str, Any]] = []
     counts = {"PASS": 0, "WARNING": 0, "FAIL": 0}
 
@@ -79,7 +101,7 @@ def audit_recent_invoices(regime: str = "zatca", limit: int = 25) -> dict[str, A
             "customer_type": cust.get("customer_type"),
             "items": [],
         }
-        if regime_key == "fbr":
+        if regime_key in ("fbr", "uz"):
             item_rows = frappe.get_all(
                 "Sales Invoice Item",
                 filters={"parent": inv["name"]},
@@ -100,13 +122,15 @@ def audit_recent_invoices(regime: str = "zatca", limit: int = 25) -> dict[str, A
                 else {}
             )
             payload["items"] = [
-                {"item_code": r["item_code"], "hs_code": hs_map.get(r["item_code"])}
+                {
+                    "item_code": r["item_code"],
+                    "hs_code": hs_map.get(r["item_code"]),
+                    "ikpu_code": hs_map.get(r["item_code"]),
+                }
                 for r in item_rows
             ]
-            res = validate_fbr_invoice(payload)
-        else:
-            res = validate_zatca_invoice(payload)
 
+        res = validator(payload)
         counts[res["status"]] = counts.get(res["status"], 0) + 1
         results.append(res)
 

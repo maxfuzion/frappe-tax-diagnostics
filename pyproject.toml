@@ -7,7 +7,7 @@ name = "frappe_tax_diagnostics"
 authors = [
     { name = "MaxFuzion Custom Solutions", email = "hello@maxfuzion.com" }
 ]
-description = "Read-only FBR Pakistan & ZATCA Saudi Arabia e-invoicing readiness, TLV QR decoder, and Sales Invoice field validator for Frappe & ERPNext v15/v16."
+description = "Read-only 6-region e-invoicing & fiscal QR/DataMatrix diagnostics (ZATCA KSA, FBR Pakistan, Russia 54-FZ/Chestny ZNAK, Belarus SKNO/UNP, Kazakhstan OFD/BIN, Uzbekistan Soliq/IKPU) for Frappe & ERPNext v15/v16."
 requires-python = ">=3.10"
 readme = "README.md"
 license = { file = "LICENSE" }
