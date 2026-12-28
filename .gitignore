@@ -27,3 +27,5 @@ mf_cis_marketplaces_config.json
 .DS_Store
 *.bak
 *.bak.*
+*_config.json
+demos_creds.json
